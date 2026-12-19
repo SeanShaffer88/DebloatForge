@@ -1,10 +1,11 @@
 # Changelog
 
-## Unreleased
+## [2.0.0] - 2026-12-19
 
 - Default to the reversible profile in CLI and UI. Clearly mark other catalog entries plan-only.
 
 - Refuse Apply if a requested Windows restore point cannot be verified.
+- Verify the Windows checkpoint and restore a prior DWORD and absent value in an isolated Windows 11 guest using an application-owned fixture key. No host settings were changed.
 - Use a data-only undo journal for seven per-user DWORD settings, restore the actual previous values, and reject unsupported selections and legacy script logs.
 
 ## [1.1.0] - 2026-12-19
