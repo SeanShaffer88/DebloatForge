@@ -50,3 +50,18 @@ def test_unknown_names_fail():
     for fn in (lambda: df.resolve_profile("nope"), lambda: df.resolve_ids(["nope"])):
         try: fn(); assert False
         except ValueError: pass
+
+def test_group_tweaks_nested():
+    groups = df.group_tweaks()
+    assert groups, "no groups"
+    for category, risks in groups.items():
+        assert isinstance(risks, dict)
+        for risk, tweaks in risks.items():
+            assert all(x["category"] == category and x["risk"] == risk for x in tweaks)
+
+def test_progress_callback(tmp_path):
+    seen = []
+    tweaks = df.resolve_profile("light")[:3]
+    df.apply_tweaks(tweaks, runner=fake_runner, undo_dir=tmp_path,
+                    on_progress=lambda d, total, tid: seen.append((d, total, tid)))
+    assert [x[0] for x in seen] == [1, 2, 3] and all(x[1] == 3 for x in seen)
