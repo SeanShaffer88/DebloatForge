@@ -61,7 +61,16 @@ def create_restore_point(runner=default_runner, label="DebloatForge"):
     stamp = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
     return runner(f"Checkpoint-Computer -Description 'DebloatForge {stamp}' -RestorePointType 'MODIFY_SETTINGS'")
 
-def apply_tweaks(tweaks, runner=default_runner, undo_dir=UNDO_DIR, restore_point=False):
+def group_tweaks(catalog=None):
+    """Nested grouping: category -> risk -> [tweaks], sorted at each level."""
+    catalog = catalog if catalog is not None else load_catalog()
+    groups = {}
+    for t in catalog:
+        groups.setdefault(t["category"], {}).setdefault(t["risk"], []).append(t)
+    return {c: {r: sorted(ts, key=lambda x: x["name"]) for r, ts in sorted(risks.items())}
+            for c, risks in sorted(groups.items())}
+
+def apply_tweaks(tweaks, runner=default_runner, undo_dir=UNDO_DIR, restore_point=False, on_progress=None):
     """Write the undo log BEFORE running anything, then run each tweak."""
     undo_dir = Path(undo_dir); undo_dir.mkdir(parents=True, exist_ok=True)
     stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
@@ -72,17 +81,20 @@ def apply_tweaks(tweaks, runner=default_runner, undo_dir=UNDO_DIR, restore_point
     if restore_point:
         create_restore_point(runner)
     results = []
-    for t in tweaks:
+    for i, t in enumerate(tweaks, 1):
         r = runner(t["apply_powershell"])
         results.append({"id": t["id"], "returncode": r.returncode})
+        if on_progress: on_progress(i, len(tweaks), t["id"])
     return log_path, results
 
-def undo_from_log(log_path, runner=default_runner):
+def undo_from_log(log_path, runner=default_runner, on_progress=None):
     log = json.loads(Path(log_path).read_text(encoding="utf-8"))
+    entries = list(reversed(log["entries"]))
     results = []
-    for e in reversed(log["entries"]):
+    for i, e in enumerate(entries, 1):
         r = runner(e["undo_powershell"])
         results.append({"id": e["id"], "returncode": r.returncode})
+        if on_progress: on_progress(i, len(entries), e["id"])
     return results
 
 def latest_undo_log(undo_dir=UNDO_DIR):
