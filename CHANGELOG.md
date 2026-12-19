@@ -1,5 +1,29 @@
 # Changelog
 
+## [1.1.0] - 2026-12-19
+
+### Added
+- Dark Mode in the desktop UI, with a Light/Dark toggle saved between runs. Dark is the default.
+- Tweaks sorted into nested categories in the UI list: Category, then Risk, then tweak.
+- Progress bar with percent for Apply and Undo runs.
+- Undo button in the UI toolbar for the last run. It is disabled when no undo log exists.
+- Core grouping helper and progress callbacks for Apply and Undo.
+
+### Changed
+- Desktop UI rebuilt around the nested category list.
+
+### Deprecated
+- None.
+
+### Removed
+- None.
+
+### Fixed
+- None.
+
+### Security
+- No change to Apply safety rules.
+
 ## [1.0.0] - 2026-12-19
 
 ### Added
