@@ -13,6 +13,7 @@ HERE = Path(__file__).resolve().parent
 CATALOG_PATH = HERE / "catalog.json"
 PROFILES_PATH = HERE / "profiles.json"
 UNDO_DIR = Path.home() / ".debloatforge" / "undo"
+DEFAULT_PROFILE = "reversible"
 
 def load_catalog(path=CATALOG_PATH):
     data = json.loads(Path(path).read_text(encoding="utf-8"))
@@ -125,7 +126,7 @@ def main(argv=None):
     sub.add_parser("profiles", help="list profiles")
     for name in ("plan", "apply", "report"):
         p = sub.add_parser(name)
-        p.add_argument("--profile", default="light")
+        p.add_argument("--profile", default=DEFAULT_PROFILE)
         p.add_argument("--tweaks", default="", help="comma list of tweak ids, overrides --profile")
         if name == "apply":
             p.add_argument("--yes", action="store_true", help="required: confirms real changes")
@@ -135,12 +136,13 @@ def main(argv=None):
     u = sub.add_parser("undo", help="undo the last apply (or --log PATH)")
     u.add_argument("--log", default="")
     e = sub.add_parser("export", help="export a profile as JSON")
-    e.add_argument("--profile", default="light"); e.add_argument("--out", default="")
+    e.add_argument("--profile", default=DEFAULT_PROFILE); e.add_argument("--out", default="")
     args = ap.parse_args(argv)
 
     if args.cmd == "list":
         for t in load_catalog():
-            print(f"{t['id']:32} {t['category']:10} {t['risk']:6} {t['name']}")
+            availability = 'Apply' if t['id'] in recovery.OPERATIONS else 'Plan only'
+            print(f"{t['id']:32} {t['category']:10} {t['risk']:6} {availability:9} {t['name']}")
         return 0
     if args.cmd == "profiles":
         for name, p in load_profiles().items():
@@ -165,8 +167,8 @@ def main(argv=None):
             print("Refused: apply needs --yes. Run `plan` first to see the dry run.", file=sys.stderr); return 2
         if platform.system() != "Windows":
             print("Refused: apply runs on Windows only. Use `plan` on this OS.", file=sys.stderr); return 2
-        tweaks = pick_tweaks(args)
         try:
+            tweaks = pick_tweaks(args)
             log_path, results = apply_tweaks(tweaks, restore_point=not args.no_restore_point)
         except (OSError, ValueError, subprocess.SubprocessError) as exc:
             print(f"Apply stopped: {exc}", file=sys.stderr)

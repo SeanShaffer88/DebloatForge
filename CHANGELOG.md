@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Default to the reversible profile in CLI and UI. Clearly mark other catalog entries plan-only.
+
 - Refuse Apply if a requested Windows restore point cannot be verified.
 - Use a data-only undo journal for seven per-user DWORD settings, restore the actual previous values, and reject unsupported selections and legacy script logs.
 

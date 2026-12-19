@@ -1,6 +1,18 @@
 {
+  "reversible": {
+    "description": "Seven per-user settings with exact undo support.",
+    "tweaks": [
+      "disable-advertising-id",
+      "disable-tips",
+      "disable-app-suggestions",
+      "disable-lock-screen-ads",
+      "disable-tailored-experiences",
+      "show-file-extensions",
+      "show-hidden-files"
+    ]
+  },
   "light": {
-    "description": "Safe tweaks only. Ads, tips, telemetry basics, Explorer fixes.",
+    "description": "Plan only: ads, tips, telemetry and Explorer suggestions.",
     "tweaks": [
       "disable-telemetry",
       "disable-advertising-id",
@@ -33,7 +45,7 @@
     ]
   },
   "game": {
-    "description": "Light plus gaming tweaks.",
+    "description": "Plan only: includes gaming suggestions.",
     "tweaks": [
       "clear-temp-files",
       "disable-activity-history",
@@ -68,7 +80,7 @@
     ]
   },
   "work": {
-    "description": "Light plus focus and update control.",
+    "description": "Plan only: includes focus and update suggestions.",
     "tweaks": [
       "clear-temp-files",
       "disable-activity-history",
@@ -104,7 +116,7 @@
     ]
   },
   "max": {
-    "description": "Every tweak in the catalog, medium risk included.",
+    "description": "Plan only: full catalog reference; includes irreversible changes.",
     "tweaks": [
       "disable-telemetry",
       "disable-advertising-id",

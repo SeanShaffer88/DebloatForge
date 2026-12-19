@@ -125,7 +125,12 @@ def prepare(tweaks, registry):
     if unsupported:
         raise ValueError("No exact undo support; nothing applied. Remove: " + ", ".join(unsupported))
     registry = registry if registry is not None else Registry()
-    captured = {tid: registry.read(OPERATIONS[tid], writable=True) for tid in ids}
+    captured = {}
+    for tid in ids:
+        try:
+            captured[tid] = registry.read(OPERATIONS[tid], writable=True)
+        except (OSError, ValueError) as exc:
+            raise ValueError(f"Could not capture {tid}; nothing applied. {exc}") from exc
     return registry, captured
 
 

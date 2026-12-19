@@ -6,7 +6,7 @@ Plan is a dry run. Apply needs `--yes`, runs on Windows only, requires exact und
 
 ## Features
 - 50 curated tweaks in `catalog.json`: telemetry, ads, privacy, search, Explorer, gaming, updates, system.
-- 4 profiles in `profiles.json`: `light` (safe only), `game`, `work`, `max`.
+- The default profile, `reversible`, contains seven tweaks with exact undo support. The `light`, `game`, `work`, and `max` profiles are plan-only reference sets.
 - Seven per-user registry tweaks currently support Apply and data-only Undo. Other entries are plan-only. Undo runs in reverse order and does not run scripts from logs.
 - HTML plan report for review before any change.
 - Desktop UI (Tkinter) plus full CLI. Same core, same safety rules.
@@ -27,7 +27,7 @@ python debloatforge.py plan --profile game
 python debloatforge.py plan --tweaks disable-copilot,disable-telemetry
 python debloatforge.py report --profile work --out report.html
 python debloatforge.py export --profile light
-python debloatforge.py apply --tweaks show-file-extensions --yes
+python debloatforge.py apply --profile reversible --yes
 python debloatforge.py undo
 python debloatforge_gui.py
 ```

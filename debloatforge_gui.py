@@ -38,8 +38,8 @@ class App(tk.Tk):
         self.theme_name = load_theme()
         top = ttk.Frame(self); top.pack(fill="x", padx=8, pady=8)
         ttk.Label(top, text="Profile:").pack(side="left")
-        self.profile = tk.StringVar(value="light")
-        box = ttk.Combobox(top, textvariable=self.profile, values=list(self.profiles), state="readonly", width=10)
+        self.profile = tk.StringVar(value=df.DEFAULT_PROFILE)
+        box = ttk.Combobox(top, textvariable=self.profile, values=list(self.profiles), state="readonly", width=12)
         box.pack(side="left", padx=4); box.bind("<<ComboboxSelected>>", lambda e: self.load_profile())
         ttk.Button(top, text="Plan (dry run)", command=self.show_plan).pack(side="left", padx=4)
         ttk.Button(top, text="Apply selected", command=self.apply).pack(side="left", padx=4)
@@ -90,7 +90,7 @@ class App(tk.Tk):
     def load_profile(self):
         for w in self.inner.winfo_children(): w.destroy()
         chosen = {t["id"] for t in df.resolve_profile(self.profile.get(), self.profiles, self.catalog)}
-        risk_name = {"low": "Safe", "medium": "Medium risk", "high": "High risk"}
+        risk_name = {"low": "Low risk", "medium": "Medium risk", "high": "High risk"}
         for category, risks in df.group_tweaks(self.catalog).items():
             outer = ttk.Labelframe(self.inner, text=category.capitalize())
             outer.pack(fill="x", padx=4, pady=4, anchor="w")
@@ -131,8 +131,17 @@ class App(tk.Tk):
 
     def apply(self):
         tweaks = self.selected()
-        if not tweaks: return
-        if not messagebox.askyesno("Apply", f"Apply {len(tweaks)} tweaks? An undo log is written first."): return
+        if not tweaks:
+            return
+        unsupported = [t["name"] for t in tweaks if t["id"] not in df.recovery.OPERATIONS]
+        if unsupported:
+            messagebox.showerror("Apply not available",
+                                 "Select the reversible profile or deselect the plan-only entries. "
+                                 "Nothing was changed.")
+            return
+        if not messagebox.askyesno("Apply", f"Apply {len(tweaks)} tweaks? "
+                                   "Apply stops if a restore point cannot be verified."):
+            return
         self.progress["value"] = 0; self.progress_label.set("0%")
         try:
             log, results = df.apply_tweaks(tweaks, restore_point=True, on_progress=self.set_progress)

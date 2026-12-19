@@ -177,6 +177,14 @@ def test_missing_key_fails_before_creating_journal(tmp_path):
     def missing(*args, **kwargs):
         raise FileNotFoundError("synthetic missing key")
     registry.read = missing
-    with pytest.raises(FileNotFoundError):
+    with pytest.raises(ValueError, match="could not capture|Could not capture"):
         df.apply_tweaks(SELECTION[:1], undo_dir=tmp_path, registry=registry)
     assert not registry.writes and not list(tmp_path.iterdir())
+
+
+def test_default_profile_matches_only_exact_undo_allowlist(capsys):
+    assert df.main(["plan"]) == 0
+    parsed = json.loads(capsys.readouterr().out)
+    assert parsed["profile"] == "reversible"
+    assert {entry["id"] for entry in parsed["plan"]} == set(df.recovery.OPERATIONS)
+    assert all(entry["exact_undo_supported"] for entry in parsed["plan"])
