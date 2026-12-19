@@ -60,7 +60,7 @@ class App(tk.Tk):
         self.progress.pack(side="left", fill="x", expand=True)
         self.progress_label = tk.StringVar(value="0%")
         ttk.Label(bottom, textvariable=self.progress_label, width=6).pack(side="left", padx=4)
-        self.status = tk.StringVar(value="Plan is a dry run. Apply needs Windows and admin for HKLM tweaks.")
+        self.status = tk.StringVar(value="Plan is a dry run. Items marked Plan only cannot be applied.")
         ttk.Label(self, textvariable=self.status).pack(fill="x", padx=8, pady=(0, 6))
         self.load_profile()
         self.apply_theme()
@@ -98,8 +98,9 @@ class App(tk.Tk):
                 ttk.Label(outer, text=risk_name.get(risk, risk)).pack(anchor="w", padx=6)
                 for t in tweaks:
                     var = tk.BooleanVar(value=t["id"] in chosen); self.vars[t["id"]] = var
+                    badge = " [Plan only]" if t["id"] not in df.recovery.OPERATIONS else ""
                     ttk.Checkbutton(outer, variable=var,
-                        text=f"{t['name']}  -  {t['description']}").pack(anchor="w", padx=16)
+                        text=f"{t['name']}{badge}  -  {t['description']}").pack(anchor="w", padx=16)
 
     def selected(self):
         return [t for t in self.catalog if self.vars[t["id"]].get()]
@@ -113,7 +114,15 @@ class App(tk.Tk):
 
     def show_plan(self):
         plan = df.make_plan(self.selected())
-        text = "\n".join(f"{p['id']}: {p['command']}" for p in plan) or "Nothing selected."
+        lines = []
+        for item in plan:
+            operation = item["operation"]
+            if operation:
+                detail = f"{operation['key']} / {operation['value']} = {operation['dword']}"
+            else:
+                detail = "Plan only"
+            lines.append(f"{item['id']}: {detail}")
+        text = "\n".join(lines) or "Nothing selected."
         win = tk.Toplevel(self); win.title("Dry run plan")
         txt = tk.Text(win, width=110, height=28); txt.insert("1.0", text); txt.pack(fill="both", expand=True)
 
@@ -127,8 +136,11 @@ class App(tk.Tk):
         self.progress["value"] = 0; self.progress_label.set("0%")
         try:
             log, results = df.apply_tweaks(tweaks, restore_point=True, on_progress=self.set_progress)
-            self.progress["value"] = 100; self.progress_label.set("100%")
-            self.status.set(f"Applied {len(results)} tweaks. Undo log: {log}")
+            changed = sum(r.get("changed", False) for r in results)
+            self.status.set(f"Changed {changed}/{len(tweaks)} tweaks. Undo log: {log}")
+            for r in results:
+                if r["returncode"]:
+                    messagebox.showerror("Apply stopped", f"{r['id']}: {r['error']}\nJournal: {log}")
         except Exception as exc:
             messagebox.showerror("DebloatForge", str(exc))
         self.refresh_undo_state()
@@ -138,9 +150,13 @@ class App(tk.Tk):
         if not log: messagebox.showinfo("DebloatForge", "No undo log found."); return
         if not messagebox.askyesno("Undo", f"Undo the last run from {log.name}?"): return
         self.progress["value"] = 0; self.progress_label.set("0%")
-        results = df.undo_from_log(log, on_progress=self.set_progress)
-        self.progress["value"] = 100; self.progress_label.set("100%")
-        self.status.set(f"Undid {len(results)} tweaks from {log.name}")
+        try:
+            results = df.undo_from_log(log, on_progress=self.set_progress)
+            self.progress["value"] = 100; self.progress_label.set("100%")
+            self.status.set(f"Undid {len(results)} tweaks from {log.name}")
+        except Exception as exc:
+            messagebox.showerror("Undo stopped", str(exc))
+        self.refresh_undo_state()
 
 if __name__ == "__main__":
     App().mainloop()

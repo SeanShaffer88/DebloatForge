@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Refuse Apply if a requested Windows restore point cannot be verified.
+- Use a data-only undo journal for seven per-user DWORD settings, restore the actual previous values, and reject unsupported selections and legacy script logs.
+
 ## [1.1.0] - 2026-12-19
 
 ### Added
