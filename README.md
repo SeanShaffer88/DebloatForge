@@ -10,6 +10,7 @@ Plan is a dry run. Apply needs `--yes`, runs on Windows only, writes an undo log
 - Every tweak has an undo command. Undo runs in reverse order.
 - HTML plan report for review before any change.
 - Desktop UI (Tkinter) plus full CLI. Same core, same safety rules.
+- Dark Mode, nested category list, progress bar, and an Undo button in the desktop UI.
 - No network use. No telemetry. No silent changes.
 
 ## Install
