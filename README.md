@@ -1,4 +1,20 @@
-# DebloatForge
+<h1 align="center">DebloatForge</h1>
+<p align="center"><strong>Review Windows adjustments before making changes.</strong></p>
+<p align="center">Local-first dry-run plans, exact reversible operations, and desktop or CLI access.</p>
+
+<div align="center">
+
+[English](README.md) · [Español](docs/i18n/README.es.md) · [Français](docs/i18n/README.fr.md) · [Deutsch](docs/i18n/README.de.md) · [Italiano](docs/i18n/README.it.md) · [Português (Brasil)](docs/i18n/README.pt-BR.md) · [Polski](docs/i18n/README.pl.md) · [日本語](docs/i18n/README.ja.md) · [简体中文](docs/i18n/README.zh-Hans.md)
+
+[![Release](https://img.shields.io/github/v/release/SeanShaffer88/DebloatForge?label=release)](https://github.com/SeanShaffer88/DebloatForge/releases/latest) · [![Build checks](https://github.com/SeanShaffer88/DebloatForge/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/SeanShaffer88/DebloatForge/actions/workflows/ci.yml) · [![Platform](https://img.shields.io/badge/platform-Windows%20/%20Python%203.10%2B-blue)](README.md) · [![License](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
+
+[Release ZIP](https://github.com/SeanShaffer88/DebloatForge/releases/download/v2.0.0/DebloatForge-v2.0.0.zip) · [Release notes](https://github.com/SeanShaffer88/DebloatForge/releases/tag/v2.0.0)
+
+</div>
+
+Current stable **2.0.0**. 50 catalog entries, seven currently support exact Apply/Undo; other entries and non-reversible profiles are plan-only. Python 3.10+; no network or telemetry. Apply requires explicit confirmation and stops if its requested restore point cannot be verified. Review the plan and its safety limits before applying.
+
+The linked localized quick guides are machine-assisted and await native-language review. The English documentation remains the detailed reference; translated documentation does not promise a localized application interface.
 
 Local-first Windows debloat suite. Offline. Stdlib only. Safe by default.
 
